@@ -501,3 +501,8 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
 .timeline:not(.open) li.more { display: none; }
 .tl-more { margin: 8px 0 0 36px; border: 1px solid var(--green-soft); cursor: pointer; }
 .post .pic, .article .cover { overflow: hidden; }
+@media (max-width: 700px) {
+  .ac:not(.big) { align-items: center; justify-content: center; padding: 10px; }
+  .ac:not(.big) img { margin: 0; width: 52px; height: 52px; }
+  .ac:not(.big) strong { display: none; }
+}

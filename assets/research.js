@@ -151,6 +151,7 @@
           <summary>อ้างอิง ${d.references.length} รายการ</summary>
           <ol class="rp-refs">${d.references.map((r, i) => `<li id="rp-r${i + 1}">${esc(r.text)}${/^https:\/\//.test(r.url || '') ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.urlLabel || r.url)}</a>` : ''}${r.note ? ` <small>${esc(r.note)}</small>` : ''}</li>`).join('')}</ol>
         </details>
+        ${typeof citeBox === 'function' ? citeBox({ title: d.title, updated: d.reviewed, url: citeUrl(['id']) }) : ''}
         <div class="rp-actions">
           <button type="button" class="rp-print">พิมพ์หรือบันทึกเป็น PDF</button>
           <a class="back" href="knowledge.html">← กลับไปหน้าคลังความรู้</a>

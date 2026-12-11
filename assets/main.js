@@ -69,6 +69,68 @@ function parseCSV(text) {
 const yes = v => /^(1|y|yes|true|ใช่|แสดง|✓|x)$/i.test(String(v).trim());
 const shown = r => !('show' in r) || r.show === '' || yes(r.show);
 const paras = v => String(v).split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean);
+/* ---------- How to cite (APA 7 / Vancouver, Thai) ---------- */
+const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+// Reads "28 กันยายน 2569", "28 ก.ย. 69", "28/9/2569", "28/9/2026" or "2026-09-28"; returns { d, m (1-12), y (BE) } or null.
+const thDate = v => {
+  const s = String(v ?? '').trim(); if (!s) return null;
+  const be = y => { y = Number(y); if (y < 100) y += 2500; return y < 2400 ? y + 543 : y; };
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return { d: +m[3], m: +m[2], y: be(m[1]) };
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (m) return { d: +m[1], m: +m[2], y: be(m[3]) };
+  m = s.match(/^(\d{1,2})\s+(\S+)\s+(\d{2,4})$/);
+  if (m) {
+    const k = m[2].replace(/\s/g, '');
+    const i = TH_MONTHS.findIndex((f, j) => f === k || TH_MON[j] === k || TH_MON[j].replace(/\./g, '') === k.replace(/\./g, ''));
+    if (i >= 0) return { d: +m[1], m: i + 1, y: be(m[3]) };
+  }
+  return null;
+};
+const thLong = t => `${t.d} ${TH_MONTHS[t.m - 1]} ${t.y}`;
+const thShort = t => `${t.d} ${TH_MON[t.m - 1]} ${t.y}`;
+const isoOf = t => `${t.y - 543}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`;
+const today = () => { const n = new Date(); return { d: n.getDate(), m: n.getMonth() + 1, y: n.getFullYear() + 543 }; };
+// The address to cite: this page plus only the parameters that pick the content.
+const citeUrl = (keep = []) => {
+  const q = new URLSearchParams(location.search), out = new URLSearchParams();
+  keep.forEach(k => q.get(k) && out.set(k, q.get(k)));
+  return location.origin + location.pathname + (out.toString() ? '?' + out : '');
+};
+// opts: { title, published, updated, author, url, changing } (dates in any form thDate reads)
+function citeBox(o) {
+  const author = o.author || SITE.org;
+  const pub = thDate(o.published), upd = thDate(o.updated) || pub, now = today();
+  const apaDate = upd ? `${upd.y}, ${upd.d} ${TH_MONTHS[upd.m - 1]}` : 'ม.ป.ป.';
+  const apa = `${esc(author)}. (${apaDate}). <i>${esc(o.title)}</i>. พนาพรรณ. ${o.changing ? `สืบค้นเมื่อ ${thLong(now)}, จาก ` : ''}${esc(o.url)}`;
+  const van = `${esc(author)}. ${esc(o.title)} [อินเทอร์เน็ต]. ${esc(SITE.orgPlace)}: ${esc(SITE.org)}; ${(pub || upd) ? (pub || upd).y : 'ม.ป.ป.'} [${upd ? `ปรับปรุงเมื่อ ${thShort(upd)}; ` : ''}เข้าถึงเมื่อ ${thShort(now)}]. เข้าถึงได้จาก: ${esc(o.url)}`;
+  // For reference managers (Zotero, Google Scholar) and search engines
+  document.querySelectorAll('[data-cite]').forEach(el => el.remove()); // drawn again when sheet data arrives
+  const meta = (n, c) => { if (!c) return; const m = document.createElement('meta'); m.name = n; m.content = c; m.dataset.cite = ''; document.head.appendChild(m); };
+  meta('citation_title', o.title); meta('citation_author', author);
+  meta('citation_publication_date', (pub || upd) ? isoOf(pub || upd).replace(/-/g, '/') : '');
+  meta('DC.publisher', SITE.org);
+  const ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.dataset.cite = '';
+  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: o.title, url: o.url, inLanguage: 'th',
+    author: { '@type': 'Organization', name: author }, publisher: { '@type': 'Organization', name: SITE.org },
+    ...(pub ? { datePublished: isoOf(pub) } : {}), ...(upd ? { dateModified: isoOf(upd) } : {}) });
+  document.head.appendChild(ld);
+  const row = (k, label, html) => `<div class="cite-row"><b>${label}</b><p id="cite-${k}">${html}</p><button type="button" class="cite-copy" data-copy="cite-${k}">คัดลอก</button></div>`;
+  return `<section class="cite" aria-labelledby="cite-h">
+    <h2 id="cite-h">วิธีอ้างอิงหน้านี้</h2>
+    <p class="cite-dates">${pub ? `เผยแพร่ ${thLong(pub)} · ` : ''}${upd ? `ปรับปรุงล่าสุด ${thLong(upd)} · ` : ''}จัดทำโดย ${esc(author)}</p>
+    ${row('apa', 'APA 7', apa)}${row('van', 'Vancouver', van)}
+  </section>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.cite-copy'); if (!b) return;
+  const text = document.getElementById(b.dataset.copy)?.textContent || '';
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+    () => { b.textContent = 'คัดลอกแล้ว'; setTimeout(() => { b.textContent = 'คัดลอก'; }, 1800); },
+    () => { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); });
+});
+
 // Links and pictures from the sheet: only https (and tel/mailto/page links), so an edited
 // cell can never become a javascript: link. Anything else falls back to "#" or no picture.
 const safeUrl = (u, fallback = '#') => {
@@ -273,7 +335,7 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
           <a class="staff" href="${esc(safeUrl(SITE.staffUrl))}" target="_blank" rel="noopener">${ic('lock')} สำหรับเจ้าหน้าที่</a>
         </div>
       </div>
-      <div class="copy">© 2569 พนาพรรณ · Since 2536 PHANA PROJECT</div>
+      <div class="copy">จัดทำโดย ${esc(SITE.org)}${thDate(SITE.updated) ? ` · ปรับปรุงล่าสุด ${thLong(thDate(SITE.updated))}` : ''}<br>© 2569 พนาพรรณ · Since 2536 PHANA PROJECT</div>
     </div>
   </footer>
   <a class="line-fab" href="${esc(lineUrl())}" target="_blank" rel="noopener" aria-label="LINE">${ic('chat')}<span> LINE</span></a>`;
@@ -606,6 +668,7 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
       art.innerHTML = `
         ${gallery(item, item.title) || `<div class="cover" style="background:${type === 'news' ? 'linear-gradient(120deg,#2FA67A,#EFD84E)' : 'var(--green-soft)'}">${type === 'news' ? autoCover(item, true) : ic('book')}</div>`}
         ${item.body.map(p => `<p>${esc(p)}</p>`).join('')}
+        ${citeBox({ title: item.title, published: item.date, updated: item.updated, author: item.author, url: citeUrl(['type', 'id']) })}
         <a class="back" href="${backHref}">← กลับไปหน้า${backLabel}</a>`;
     }
   }
@@ -618,6 +681,12 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     const st = render.herbs ||= { type: 'normal', q: '', onlyOpen: true };
     $('#h-year').innerHTML = SITE.herbsYear ? ic('calendar') + ' ' + esc(SITE.herbsYear) : '';
     $('#h-updated').textContent = SITE.herbsUpdated ? `อัปเดต ${SITE.herbsUpdated}` : '';
+    const fc = $('#farm-cite');
+    if (fc) {
+      const dates = [SITE.herbsUpdated, SITE.wantsUpdated].map(thDate).filter(Boolean).sort((a, b) => isoOf(b).localeCompare(isoOf(a)));
+      const html = citeBox({ title: 'ราคารับซื้อและปริมาณสมุนไพรที่ยังต้องการรับซื้อ', updated: dates[0] ? isoOf(dates[0]) : '', url: citeUrl(), changing: true });
+      if (fc.dataset.html !== html) { fc.innerHTML = html; fc.dataset.html = html; }
+    }
     $('#h-gap').textContent = '';
     $('#h-org').textContent = '';
     const draw = render.drawHerbs = () => {

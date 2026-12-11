@@ -576,3 +576,16 @@ footer .f-link:hover { color: var(--green); }
 .value { border-top: 4px solid var(--green); }
 .timeline .gallery.g1 { max-width: 640px; }
 @media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; gap: 12px; } .stats li { padding: 18px 14px; } .stats b { font-size: 26px; white-space: nowrap; } }
+
+/* วิธีอ้างอิงหน้านี้ (2026-12-11) */
+.cite { margin: 40px 0 8px; padding: 22px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: var(--radius); }
+.cite h2 { font-size: 20px; margin: 0 0 4px; }
+.cite-dates { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.cite-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.cite-row b { font-family: "Prompt", sans-serif; font-weight: 500; color: var(--green); font-size: 15px; padding-top: 2px; }
+.cite-row p { margin: 0; font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.cite-copy { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; color: var(--green); font: 500 14px "Prompt", sans-serif; cursor: pointer; white-space: nowrap; }
+.cite-copy:hover { border-color: var(--green); }
+.foot .copy { line-height: 1.7; }
+@media (max-width: 700px) { .cite { padding: 18px 16px; } .cite-row { grid-template-columns: 1fr; } .cite-copy { justify-self: start; } }
+@media print { .cite-copy { display: none; } }

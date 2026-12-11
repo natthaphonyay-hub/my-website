@@ -20,6 +20,11 @@ const DRUG_SHEET_ID = '1C8DXaaqIp2hbLfUp7nBe8LyLfGKB-5lA8vRTbaeeKX0';
 // Sample data, used when SHEET_ID is empty or the sheet cannot be loaded.
 
 const SITE = {
+  // Who publishes the site and when it was last changed (footer + "how to cite" boxes).
+  // Change `updated` (YYYY-MM-DD) every time the site is pushed.
+  org: 'ศูนย์แพทย์แผนไทยพนา โรงพยาบาลพนา',
+  orgPlace: 'อำนาจเจริญ',
+  updated: '2026-12-11',
   phone: '093 584 7320',
   line: 'Marketphana',
   lineUrl: 'https://line.me/ti/p/~Marketphana',

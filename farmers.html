@@ -5,11 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>รับซื้อสมุนไพร | พนาพรรณ</title>
 <meta name="description" content="รับซื้อสมุนไพรและประกาศจากศูนย์แพทย์แผนไทยพนา">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="พนาพรรณ">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="รับซื้อสมุนไพร | พนาพรรณ">
+<meta property="og:description" content="รับซื้อสมุนไพรและประกาศจากศูนย์แพทย์แผนไทยพนา">
+<meta property="og:url" content="https://natthaphonyay-hub.github.io/my-website/farmers.html">
+<meta property="og:image" content="https://natthaphonyay-hub.github.io/my-website/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1F7A4D">
+<link rel="apple-touch-icon" href="assets/logo-center.png">
 <link rel="icon" href="assets/logo-center.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=Sarabun:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261211h">
+<link rel="stylesheet" href="assets/style.css?v=20261211i">
 </head>
 <body data-page="farmers">
 <div id="site-header"></div>
@@ -34,11 +46,11 @@
         <button class="chip" data-type="gap">GAP <small id="h-gap"></small></button>
         <button class="chip" data-type="organic">อินทรีย์ <small id="h-org"></small></button>
       </div>
-      <input class="search" id="h-search" type="search" placeholder="🔍 ค้นหาสมุนไพร..." aria-label="ค้นหาสมุนไพร">
+      <input class="search" id="h-search" type="search" placeholder="ค้นหาสมุนไพร..." aria-label="ค้นหาสมุนไพร">
     </div>
     <div class="row-between tools-2">
       <label class="only-open"><input type="checkbox" id="h-open" checked autocomplete="off"> แสดงเฉพาะที่เปิดรับซื้อ</label>
-      <a class="btn btn-ghost print-link" href="price-sheet.html" target="_blank" rel="noopener">📄 ตารางราคา A4 (พิมพ์ / PDF)</a>
+      <a class="btn btn-ghost print-link" href="price-sheet.html" target="_blank" rel="noopener" data-ic="printer"> ตารางราคา A4 (พิมพ์ / PDF)</a>
     </div>
     <div class="table-wrap">
       <table class="herbs">
@@ -53,7 +65,7 @@
   <section id="w-section" hidden>
     <div class="head"><div><div class="eyebrow">DEMAND</div><h2>ปริมาณที่ยังต้องการรับซื้อ</h2>
       <div class="period"><span class="yr" id="w-year"></span><span class="upd" id="w-updated"></span></div></div>
-      <a class="btn btn-ghost print-link" href="wants-sheet.html" target="_blank" rel="noopener">📄 ตารางปริมาณ A4 (พิมพ์ / PDF)</a></div>
+      <a class="btn btn-ghost print-link" href="wants-sheet.html" target="_blank" rel="noopener" data-ic="printer"> ตารางปริมาณ A4 (พิมพ์ / PDF)</a></div>
     <div class="table-wrap">
       <table class="herbs wants">
         <thead><tr><th>ลำดับ</th><th>รายการ</th><th class="num total">ต้องการทั้งปี</th><th class="num">ต้องการเพิ่ม</th><th>หมายเหตุ</th></tr></thead>
@@ -66,11 +78,11 @@
   <section class="reveal">
     <div class="head"><div><div class="eyebrow">HOW TO SELL</div><h2>ขั้นตอนการขาย</h2></div></div>
     <ol class="steps">
-      <li><div class="ic">📞</div><h3>ติดต่อนัดหมาย</h3><p>สอบถามราคาและนัดวันนำสมุนไพรมาส่ง</p></li>
-      <li><div class="ic">🚚</div><h3>นำสมุนไพรมาส่ง</h3><p>นำมาส่งที่ศูนย์แพทย์แผนไทยพนา ตามวันเวลาที่นัด</p></li>
-      <li><div class="ic">🔬</div><h3>ตรวจคุณภาพ</h3><p>ตรวจคัดเกรดและชั่งน้ำหนัก</p></li>
-      <li><div class="ic">📝</div><h3>จัดทำเอกสารการเงิน</h3><p>จัดทำเอกสารการเงินตามเกรดและน้ำหนักจริง</p></li>
-      <li><div class="ic">💰</div><h3>รอรับเงิน</h3><p>ยอดไม่เกิน 5,000 บาท ประมาณ 7 วันทำการ<br>ยอดเกิน 5,000 บาท ประมาณ 30–60 วันทำการ</p></li>
+      <li><div class="ic" data-ic="phone"></div><h3>ติดต่อนัดหมาย</h3><p>สอบถามราคาและนัดวันนำสมุนไพรมาส่ง</p></li>
+      <li><div class="ic" data-ic="truck"></div><h3>นำสมุนไพรมาส่ง</h3><p>นำมาส่งที่ศูนย์แพทย์แผนไทยพนา ตามวันเวลาที่นัด</p></li>
+      <li><div class="ic" data-ic="check2"></div><h3>ตรวจคุณภาพ</h3><p>ตรวจคัดเกรดและชั่งน้ำหนัก</p></li>
+      <li><div class="ic" data-ic="doc"></div><h3>จัดทำเอกสารการเงิน</h3><p>จัดทำเอกสารการเงินตามเกรดและน้ำหนักจริง</p></li>
+      <li><div class="ic" data-ic="wallet"></div><h3>รอรับเงิน</h3><p>ยอดไม่เกิน 5,000 บาท ประมาณ 7 วันทำการ<br>ยอดเกิน 5,000 บาท ประมาณ 30–60 วันทำการ</p></li>
     </ol>
   </section>
 
@@ -88,8 +100,8 @@
     <div class="cta">
       <div><h2>สนใจขายสมุนไพร?</h2><p>ติดต่อสอบถามราคาและนัดหมายได้ทุกวันทำการ</p></div>
       <div class="actions">
-        <a class="btn btn-primary" id="h-tel">📞 โทรสอบถาม</a>
-        <a class="btn btn-line" id="h-line" target="_blank" rel="noopener">💬 ทัก LINE</a>
+        <a class="btn btn-primary" id="h-tel" data-ic="phone"> โทรสอบถาม</a>
+        <a class="btn btn-line" id="h-line" target="_blank" rel="noopener" data-ic="chat"> ทัก LINE</a>
       </div>
     </div>
   </section>
@@ -97,8 +109,8 @@
 </main>
 
 <div id="site-footer"></div>
-<script src="assets/data.js?v=20261211h"></script>
-<script src="assets/plai.js?v=20261211h"></script>
-<script src="assets/main.js?v=20261211h"></script>
+<script src="assets/data.js?v=20261211i"></script>
+<script src="assets/plai.js?v=20261211i"></script>
+<script src="assets/main.js?v=20261211i"></script>
 </body>
 </html>

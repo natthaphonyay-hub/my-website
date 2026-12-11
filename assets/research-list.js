@@ -28,6 +28,7 @@
         const s0 = (d.summary || [])[0] || {};
         const words = [d.title, d.herb, d.tag, d.scientific, ...(d.summary || []).flatMap(r => [r.q, r.em, r.a]), ...(d.more || []).map(m => m.title)];
         return `<li data-text="${esc(squash(words.join(' ')))}"><a class="rl-item" href="${href(id)}">
+          <span class="rl-ic" aria-hidden="true">${typeof ic === 'function' ? ic('leaf') : ''}</span>
           <span class="rl-meta"><span class="tag">${esc(d.tag)}</span>${esc(d.herb)}${trial(d)}</span>
           <b>${esc(d.title)}</b>
           ${s0.em ? `<span class="rl-answer"><strong>${esc(s0.em)}</strong> ${esc(s0.a)}</span>` : ''}

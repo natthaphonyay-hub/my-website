@@ -55,10 +55,10 @@
 </head>
 <body>
 <div class="bar">
-  <button onclick="print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+  <button onclick="print()" data-ic="printer"> พิมพ์ / บันทึกเป็น PDF</button>
   <select id="orient" aria-label="แนวกระดาษ">
-    <option value="portrait">📄 แนวตั้ง</option>
-    <option value="landscape">📃 แนวนอน</option>
+    <option value="portrait">แนวตั้ง</option>
+    <option value="landscape">แนวนอน</option>
   </select>
   <label><input type="checkbox" id="only-open" checked autocomplete="off"> เฉพาะที่ยังต้องการ</label>
   <a href="farmers.html">← กลับหน้ารับซื้อสมุนไพร</a>
@@ -88,8 +88,8 @@
   </footer>
 </div>
 
-<script src="assets/data.js?v=20261211h"></script>
-<script src="assets/main.js?v=20261211h"></script>
+<script src="assets/data.js?v=20261211i"></script>
+<script src="assets/main.js?v=20261211i"></script>
 <script>
   // Builds the A4 wanted-quantity table from the same sheet data the website uses.
   const num = v => Number(String(v).replace(/,/g, ''));

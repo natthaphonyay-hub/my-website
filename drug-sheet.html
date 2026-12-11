@@ -67,14 +67,14 @@
 </head>
 <body>
 <div class="bar">
-  <button onclick="print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+  <button onclick="print()" data-ic="printer"> พิมพ์ / บันทึกเป็น PDF</button>
   <select id="orient" aria-label="แนวกระดาษ">
-    <option value="landscape">📃 แนวนอน</option>
-    <option value="portrait">📄 แนวตั้ง</option>
+    <option value="landscape">แนวนอน</option>
+    <option value="portrait">แนวตั้ง</option>
   </select>
   <select id="unit" aria-label="หน่วยงาน"></select>
   <select id="status" aria-label="สถานะ"></select>
-  <details class="pick" id="pick"><summary>⚙️ เลือกคอลัมน์</summary>
+  <details class="pick" id="pick"><summary data-ic="sliders"> เลือกคอลัมน์</summary>
     <div class="pop"><div id="pick-list"></div><button type="button" id="pick-reset">คืนค่าเริ่มต้น</button></div></details>
   <a href="products.html">← กลับหน้าผลิตภัณฑ์</a>
 </div>
@@ -101,8 +101,8 @@
   </footer>
 </div>
 
-<script src="assets/data.js?v=20261211h"></script>
-<script src="assets/main.js?v=20261211h"></script>
+<script src="assets/data.js?v=20261211i"></script>
+<script src="assets/main.js?v=20261211i"></script>
 <script>
   // Builds the A4 drug list from the same sheet data the website uses.
   const UNIT_ORDER = ['โรงพยาบาล', 'ศูนย์แพทย์แผนไทยพนา', 'ร้านค้ามูลนิธิ'];

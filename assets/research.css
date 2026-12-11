@@ -243,3 +243,11 @@
 @media print {
   .rp .rp-summary .rp-gloss { margin: 1pt 0 4pt; padding-top: 3pt; font-size: 8.4pt; line-height: 1.35; }
 }
+
+/* Knowledge list: a small herb mark in front of every summary */
+.rl-item { grid-template-columns: 56px minmax(0, 1fr); column-gap: 18px; }
+.rl-item > :not(.rl-ic) { grid-column: 2; }
+.rl-ic { grid-column: 1; grid-row: 1 / span 3; align-self: start; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--green);
+  background: linear-gradient(135deg, #E6F1EA, #F6F0D4); }
+.rl-ic .i { width: 28px; height: 28px; }
+@media (max-width: 700px) { .rl-item { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; } .rl-ic { width: 44px; height: 44px; border-radius: 12px; } .rl-ic .i { width: 22px; height: 22px; } }

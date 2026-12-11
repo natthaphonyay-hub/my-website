@@ -246,7 +246,7 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     return id ? `url('${esc(src)}') center/contain no-repeat,url('https://lh3.googleusercontent.com/d/${id}')` : `url('${esc(src)}')`;
   };
   const drugThumb = (d, cls = 'thumb') => d.image
-    ? `<div class="${cls}" style="background:${imgLayers(d.image)} center/contain no-repeat,#F3F1EA"></div>`
+    ? `<div class="${cls}" style="background:${imgLayers(d.image)} center/contain no-repeat,#fff"></div>`
     : `<div class="${cls}" style="background:linear-gradient(135deg,#E6F1EA,#F6F0D4)"><span>${drugIcon(d)}</span></div>`;
   const baht = v => { const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? esc(v) : '฿' + n.toLocaleString('th-TH', { maximumFractionDigits: 2 }); };
   const statusCls = s => /ปกติ/.test(s) ? 'ok' : /ปี/.test(s) ? 'long' : 'pre';

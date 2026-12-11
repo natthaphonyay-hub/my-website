@@ -118,6 +118,7 @@ section { padding: 96px 0 0; }
 
 /* Footer */
 footer { margin-top: 112px; background: var(--surface); border-top: 1px solid var(--line); padding: 56px 0 32px; }
+footer .f-mail { display: block; overflow-wrap: anywhere; }
 .foot { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
 .foot .logos { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
 .foot .logos img { height: 56px; width: auto; }

@@ -222,6 +222,7 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
         <div>
           <h4>ติดต่อ</h4>
           <p>โทร ${esc(SITE.phone)}<br>LINE ${esc(SITE.line)}</p>
+          ${SITE.email && !/example\.com$/.test(SITE.email) ? `<a class="f-mail" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>` : ''}
           ${SITE.website && SITE.website !== '-' ? `<a href="${esc(SITE.website)}" target="_blank" rel="noopener">${esc(SITE.website.replace(/^https?:\/\/(www\.)?|\/$/g, ''))}</a>` : ''}
         </div>
         <div>

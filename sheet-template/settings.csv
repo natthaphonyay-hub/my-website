@@ -1,8 +1,8 @@
 ﻿key,value,note
 phone,093 584 7320,เบอร์โทร
-line,@phanaphan,ชื่อ LINE
-lineUrl,#,ลิงก์ LINE เช่น https://lin.ee/xxxx
-email,contact@example.com,อีเมล
+line,Marketphana,ชื่อ LINE
+lineUrl,https://line.me/ti/p/~Marketphana,ลิงก์ LINE เช่น https://lin.ee/xxxx
+email,phana.herbfactory.acr@gmail.com,อีเมล
 address,ศูนย์แพทย์แผนไทยพนา โรงพยาบาลพนา อ.พนา จ.อำนาจเจริญ,ที่อยู่
 hours,จันทร์–ศุกร์ 08:30–16:30 น.,เวลาทำการ
 staffUrl,#,ลิงก์ Google Drive ของเจ้าหน้าที่

@@ -21,9 +21,9 @@ const DRUG_SHEET_ID = '1C8DXaaqIp2hbLfUp7nBe8LyLfGKB-5lA8vRTbaeeKX0';
 
 const SITE = {
   phone: '093 584 7320',
-  line: '@phanaphan',
-  lineUrl: '#',
-  email: 'contact@example.com',
+  line: 'Marketphana',
+  lineUrl: 'https://line.me/ti/p/~Marketphana',
+  email: 'phana.herbfactory.acr@gmail.com',
   address: 'ศูนย์แพทย์แผนไทยพนา โรงพยาบาลพนา อ.พนา จ.อำนาจเจริญ',
   hours: 'จันทร์–ศุกร์ 08:30–16:30 น.',
   website: '-', // footer link; '-' = hidden (panthaiphana.org no longer resolves, 2026-12-11)

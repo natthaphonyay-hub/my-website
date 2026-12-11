@@ -223,7 +223,6 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
           <h4>ติดต่อ</h4>
           <p>โทร ${esc(SITE.phone)}<br>LINE ${esc(SITE.line)}</p>
           ${SITE.email && !/example\.com$/.test(SITE.email) ? `<a class="f-mail" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>` : ''}
-          ${SITE.website && SITE.website !== '-' ? `<a href="${esc(SITE.website)}" target="_blank" rel="noopener">${esc(SITE.website.replace(/^https?:\/\/(www\.)?|\/$/g, ''))}</a>` : ''}
         </div>
         <div>
           <h4>เจ้าหน้าที่</h4>
@@ -291,11 +290,15 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     ? `style="background-image:url(${esc(item.image)});background-position:${esc(item.imagePos || 'center')}"`
     : `style="background:${fallback}"`;
 
+  // News without a picture: a generated cover (logo + tag + title) instead of an emoji
+  const autoCover = (item, big) => `<div class="ac${big ? ' big' : ''}"><img src="assets/logo-center.png" alt=""><small>${esc(item.tag || 'ข่าวสาร')}</small><strong>${esc(item.title)}</strong></div>`;
+  const readOrDate = item => item.date ? esc(item.date) : item.read ? `อ่าน ${esc(item.read)} นาที` : '';
+
   const postRow = (item, type) => `
     <a class="post" href="article.html?type=${type}&id=${esc(item.id)}">
-      <div class="pic" ${pic(item, type === 'news' ? 'linear-gradient(120deg,#2FA67A,#EFD84E)' : 'var(--green-soft)')}>${item.image ? '' : esc(item.icon || '📢')}</div>
+      <div class="pic" ${pic(item, type === 'news' ? 'linear-gradient(120deg,#2FA67A,#EFD84E)' : 'var(--green-soft)')}>${item.image ? '' : type === 'news' ? autoCover(item) : esc(item.icon || '📢')}</div>
       <div>
-        <div class="meta"><span class="tag">${esc(item.tag)}</span>${item.date ? esc(item.date) : `อ่าน ${esc(item.read)} นาที`}</div>
+        <div class="meta"><span class="tag">${esc(item.tag)}</span>${readOrDate(item)}</div>
         <h3>${esc(item.title)}</h3>
         <p>${esc(item.summary)}</p>
       </div>
@@ -359,8 +362,15 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
   fill('#featured', DRUGS.filter(d => d.featured).map(drugCard).join(''));
   fill('#home-news', NEWS.slice(0, 3).map(n => listItem(n, 'news')).join(''));
   fill('#home-knowledge', ARTICLES.slice(0, 3).map(a => listItem(a, 'knowledge')).join(''));
-  fill('#timeline', HISTORY.map(h => `
-    <li><b>${esc(h.year)}</b><div><p>${esc(h.text)}</p>${gallery(h, h.year || h.text)}</div></li>`).join(''));
+  // Timeline: the latest 6 first, the rest behind a button
+  const TL_SHOW = 6;
+  fill('#timeline', HISTORY.map((h, i) => `
+    <li${i >= TL_SHOW ? ' class="more"' : ''}><b>${esc(h.year)}</b><div><p>${esc(h.text)}</p>${gallery(h, h.year || h.text)}</div></li>`).join(''));
+  const tl = $('#timeline');
+  if (tl && !tl.classList.contains('open') && HISTORY.length > TL_SHOW && !tl.nextElementSibling?.classList.contains('tl-more')) {
+    tl.insertAdjacentHTML('afterend', `<button class="btn btn-ghost tl-more" type="button">ดูเส้นทางทั้งหมด (อีก ${HISTORY.length - TL_SHOW} ช่วง)</button>`);
+    tl.nextElementSibling.addEventListener('click', e => { tl.classList.add('open'); e.currentTarget.remove(); });
+  }
   // Paged lists (news, knowledge): 12 per page, page kept in the URL (?page=2)
   const PER_PAGE = 12;
   const qsGet = k => new URLSearchParams(location.search).get(k);
@@ -546,9 +556,9 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     } else {
       document.title = `${item.title} | พนาพรรณ`;
       $('#a-title').textContent = item.title;
-      $('#a-meta').innerHTML = `<span class="tag">${esc(item.tag)}</span>${item.date ? esc(item.date) : `อ่าน ${esc(item.read)} นาที`}`;
+      $('#a-meta').innerHTML = `<span class="tag">${esc(item.tag)}</span>${readOrDate(item)}`;
       art.innerHTML = `
-        ${gallery(item, item.title) || `<div class="cover" style="background:${type === 'news' ? 'linear-gradient(120deg,#2FA67A,#EFD84E)' : 'var(--green-soft)'}">${esc(item.icon || '📢')}</div>`}
+        ${gallery(item, item.title) || `<div class="cover" style="background:${type === 'news' ? 'linear-gradient(120deg,#2FA67A,#EFD84E)' : 'var(--green-soft)'}">${type === 'news' ? autoCover(item, true) : esc(item.icon || '📢')}</div>`}
         ${item.body.map(p => `<p>${esc(p)}</p>`).join('')}
         <a class="back" href="${backHref}">← กลับไปหน้า${backLabel}</a>`;
     }

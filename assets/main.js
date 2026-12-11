@@ -69,6 +69,17 @@ function parseCSV(text) {
 const yes = v => /^(1|y|yes|true|ใช่|แสดง|✓|x)$/i.test(String(v).trim());
 const shown = r => !('show' in r) || r.show === '' || yes(r.show);
 const paras = v => String(v).split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean);
+// Links and pictures from the sheet: only https (and tel/mailto/page links), so an edited
+// cell can never become a javascript: link. Anything else falls back to "#" or no picture.
+const safeUrl = (u, fallback = '#') => {
+  const v = String(u ?? '').trim();
+  if (/^(https:\/\/|tel:|mailto:)/i.test(v)) return v;
+  if (/^(#|[\w-]+\.html(\?[^:]*)?$|assets\/[\w./-]+$)/.test(v)) return v;
+  return fallback;
+};
+// The LINE button only ever goes to LINE itself.
+const lineUrl = () => /^https:\/\/(line\.me|lin\.ee)\//i.test(String(SITE.lineUrl || '').trim()) ? String(SITE.lineUrl).trim() : 'https://line.me/ti/p/~Marketphana';
+const MAP_OK = /^https:\/\/(www\.google\.com\/maps\/embed|maps\.google\.com\/maps)\b/;
 const driveImg = url => {
   // Turn a Google Drive share link into a direct image link.
   const m = String(url).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
@@ -76,7 +87,7 @@ const driveImg = url => {
 };
 // Up to three pictures per row: columns image1, image2, image3 (a single
 // "image" column still works). The first one is the cover / banner / thumbnail.
-const rowImages = r => [r.image1 || r.image, r.image2, r.image3].filter(v => v && !/^[-–—]+$/.test(v)).map(driveImg);
+const rowImages = r => [r.image1 || r.image, r.image2, r.image3].filter(v => v && !/^[-–—]+$/.test(v)).map(driveImg).map(u => safeUrl(u, '')).filter(Boolean);
 const withImages = r => { const images = r.images || rowImages(r); return { ...r, images, image: images[0] || '' }; };
 
 // Fetches every tab as raw rows. Returns null when the sheet can't be reached.
@@ -152,7 +163,7 @@ function buildDrugs(rows) {
     const d = Object.fromEntries(Object.keys(DRUG_COLS).map(k => [k, at[k] >= 0 ? (r[at[k]] || '') : '']));
     for (const k of Object.keys(d)) if (k !== 'price' && blank(d[k])) d[k] = '';
     return {
-      ...d, id: String(i + 1), featured: yes(d.featured), image: d.image ? driveImg(d.image) : '',
+      ...d, id: String(i + 1), featured: yes(d.featured), image: d.image ? safeUrl(driveImg(d.image), '') : '',
       types: typeCols.map(c => r[c]).filter(v => !blank(v)),
       units: d.unit.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean)
     };
@@ -254,18 +265,18 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
         </div>
         <div>
           <h4>ติดต่อ</h4>
-          <p><a class="f-link" href="tel:${esc(String(SITE.phone).replace(/[^0-9+]/g, ''))}">โทร ${esc(SITE.phone)}</a><br><a class="f-link" href="${esc(String(SITE.lineUrl).trim())}" target="_blank" rel="noopener">LINE ${esc(SITE.line)}</a></p>
+          <p><a class="f-link" href="tel:${esc(String(SITE.phone).replace(/[^0-9+]/g, ''))}">โทร ${esc(SITE.phone)}</a><br><a class="f-link" href="${esc(lineUrl())}" target="_blank" rel="noopener">LINE ${esc(SITE.line)}</a></p>
           ${SITE.email && !/example\.com$/.test(SITE.email) ? `<a class="f-mail" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>` : ''}
         </div>
         <div>
           <h4>เจ้าหน้าที่</h4>
-          <a class="staff" href="${esc(SITE.staffUrl)}" target="_blank" rel="noopener">${ic('lock')} สำหรับเจ้าหน้าที่</a>
+          <a class="staff" href="${esc(safeUrl(SITE.staffUrl))}" target="_blank" rel="noopener">${ic('lock')} สำหรับเจ้าหน้าที่</a>
         </div>
       </div>
       <div class="copy">© 2569 พนาพรรณ · Since 2536 PHANA PROJECT</div>
     </div>
   </footer>
-  <a class="line-fab" href="${esc(SITE.lineUrl)}" target="_blank" rel="noopener" aria-label="LINE">${ic('chat')}<span> LINE</span></a>`;
+  <a class="line-fab" href="${esc(lineUrl())}" target="_blank" rel="noopener" aria-label="LINE">${ic('chat')}<span> LINE</span></a>`;
 
   /* ---------- Templates ---------- */
   // Drug helpers
@@ -651,7 +662,7 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
       return `<tr class="${n === 0 ? 'closed' : ''}"><td>${i + 1}</td><td class="name">${esc(w.name)}</td><td class="num total">${total}</td><td class="num">${qty}</td><td>${esc(w.note)}</td></tr>`;
     }).join('');
     $('#h-tel').href = 'tel:' + SITE.phone.replace(/[^0-9+]/g, '');
-    $('#h-line').href = SITE.lineUrl;
+    $('#h-line').href = lineUrl();
     draw();
   }
 
@@ -662,11 +673,11 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
   fill('#c-address', esc(SITE.address));
   fill('#c-hours', esc(SITE.hours));
   const tel = $('#c-phone-link'); if (tel) tel.href = 'tel:' + SITE.phone.replace(/[^0-9+]/g, '');
-  const lineLink = $('#c-line-link'); if (lineLink) lineLink.href = SITE.lineUrl;
-  const mail = $('#c-email-link'); if (mail) mail.href = 'mailto:' + SITE.email;
-  const mapLink = $('#c-map-link'); if (mapLink) mapLink.href = SITE.mapUrl || 'https://maps.google.com/?q=' + encodeURIComponent(SITE.mapQuery);
+  const lineLink = $('#c-line-link'); if (lineLink) lineLink.href = lineUrl();
+  const mail = $('#c-email-link'); if (mail) mail.href = 'mailto:' + String(SITE.email).replace(/[^\w.@+-]/g, '');
+  const mapLink = $('#c-map-link'); if (mapLink) mapLink.href = safeUrl(SITE.mapUrl, '') || 'https://maps.google.com/?q=' + encodeURIComponent(SITE.mapQuery);
   const map = $('#map');
-  const mapSrc = SITE.mapEmbed || 'https://maps.google.com/maps?q=' + encodeURIComponent(SITE.mapQuery) + '&output=embed';
+  const mapSrc = (MAP_OK.test(String(SITE.mapEmbed || '').trim()) && String(SITE.mapEmbed).trim()) || 'https://maps.google.com/maps?q=' + encodeURIComponent(SITE.mapQuery) + '&output=embed';
   if (map && map.getAttribute('src') !== mapSrc) map.src = mapSrc;
 
   /* ---------- Slider (home) ---------- */

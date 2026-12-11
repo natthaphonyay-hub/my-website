@@ -506,3 +506,4 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
   .ac:not(.big) img { margin: 0; width: 52px; height: 52px; }
   .ac:not(.big) strong { display: none; }
 }
+.foot .logos .logo-script { height: 64px; }

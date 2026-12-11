@@ -216,6 +216,7 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
           <div class="logos">
             <img src="assets/logo-center.png" alt="ศูนย์แพทย์แผนไทยพนา">
             <img src="assets/logo-hospital.webp" alt="โรงพยาบาลพนา">
+            <img class="logo-script" src="assets/phanaphan-script.png" alt="พนาพรรณ">
           </div>
           <p>โรงงานผลิตยาสมุนไพร ศูนย์แพทย์แผนไทยพนา<br>โรงพยาบาลพนา อ.พนา จ.อำนาจเจริญ</p>
         </div>

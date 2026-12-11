@@ -489,8 +489,9 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
   background: linear-gradient(to top, rgba(10,70,45,.62), rgba(10,70,45,.08) 70%), radial-gradient(circle at 88% 12%, rgba(255,255,255,.45), transparent 42%); }
 .ac img { width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 50%; padding: 4px; margin-bottom: auto; }
 .ac small { font: 600 13px "Prompt", sans-serif; letter-spacing: .03em; opacity: .95; }
-.ac strong { font: 700 19px/1.35 "Prompt", sans-serif; text-shadow: 0 1px 8px rgba(0,0,0,.2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ac strong { font: 700 16px/1.4 "Prompt", sans-serif; padding-bottom: 2px; text-shadow: 0 1px 8px rgba(0,0,0,.2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ac.big { padding: 32px 40px; gap: 8px; }
+.ac:not(.big) small { display: none; }
 .ac.big img { width: 68px; height: 68px; padding: 6px; }
 .ac.big small { font-size: 16px; }
 .ac.big strong { font-size: clamp(24px, 3.2vw, 40px); }

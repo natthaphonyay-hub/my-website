@@ -24,7 +24,7 @@ const SITE = {
   // Change `updated` (YYYY-MM-DD) every time the site is pushed.
   org: 'ศูนย์แพทย์แผนไทยพนา โรงพยาบาลพนา',
   orgPlace: 'อำนาจเจริญ',
-  updated: '2026-12-11',
+  updated: '2026-12-13',
   phone: '093 584 7320',
   line: 'Marketphana',
   lineUrl: 'https://line.me/ti/p/~Marketphana',

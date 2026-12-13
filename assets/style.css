@@ -395,7 +395,7 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
 .fslide.active { display: grid; animation: fadeIn .5s; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .fpic { aspect-ratio: 1; border-radius: 16px; display: grid; place-items: center; font-size: 72px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-.ftxt small { color: #9A7B12; font-family: "Prompt", sans-serif; font-size: 15px; }
+.ftxt small { color: #846800; font-family: "Prompt", sans-serif; font-size: 15px; }
 .ftxt h2 { font-size: 28px; margin: 4px 0 2px; font-weight: 600; }
 .ftxt .trade { color: var(--green); font-family: "Prompt", sans-serif; }
 .ftxt p { color: var(--muted); margin: 6px 0 0; font-size: 16px; }

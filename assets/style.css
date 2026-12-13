@@ -391,6 +391,8 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
 
 /* Products page: featured banner + drug table */
 .feature { position: relative; margin: 8px 0 -24px; background: linear-gradient(120deg, #E6F1EA, #FBF6DF); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+/* The 48 px gap for the first section under the page hero would land inside the banner frame (top looked emptier than bottom) */
+.page-hero + .wrap > .feature:first-child { padding-top: 0; }
 .fslide { display: none; grid-template-columns: 180px 1fr; gap: 28px; align-items: center; padding: 22px 32px; }
 .fslide.active { display: grid; animation: fadeIn .5s; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -402,7 +404,8 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
 .fbuy { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; color: var(--muted); font-size: 16px; }
 .fbuy .price { margin: 0; font-size: 26px; }
 .fbuy .btn { margin-left: auto; }
-.feature .dots { bottom: 14px; right: 24px; }
+/* Dots get their own row under the slide, so they never cover the "ดูรายละเอียด" button */
+.feature .dots { position: static; justify-content: flex-end; margin: -12px 24px 10px 0; }
 .feature .dots button { background: rgba(31,122,77,.25); }
 .feature .dots button.on { background: var(--green); }
 .filters { display: grid; gap: 10px; margin-bottom: 20px; }
@@ -451,7 +454,7 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
   .fbuy { gap: 8px 10px; font-size: 14px; }
   .fbuy .price { font-size: 20px; }
   .fbuy .btn { margin-left: 0; padding: 8px 16px; font-size: 14px; }
-  .feature:has(.dots) .fslide { padding-bottom: 34px; }
+  .feature .dots { margin: -8px 12px 8px 0; }
   .f-label { min-width: 0; width: 100%; }
   .drug-wrap { background: var(--surface); border: 1px solid var(--line); overflow-x: auto; }
   .drugs { font-size: 14px; min-width: 1350px; }

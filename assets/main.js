@@ -152,6 +152,9 @@ const driveImg = url => {
 const rowImages = r => [r.image1 || r.image, r.image2, r.image3].filter(v => v && !/^[-–—]+$/.test(v)).map(driveImg).map(u => safeUrl(u, '')).filter(Boolean);
 const withImages = r => { const images = r.images || rowImages(r); return { ...r, images, image: images[0] || '' }; };
 
+// True when the content sheet answered (any of its tabs came back, even with no rows).
+const gotContent = raw => ['settings', 'news', 'articles', 'history'].some(k => raw?.[k]);
+
 // Fetches every tab as raw rows. Returns null when the sheet can't be reached.
 async function fetchSheets() {
   const url = (id, tab) => `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
@@ -300,8 +303,11 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     </div>
   </header>`;
 
+  // Content sheet (news, articles, timeline): 'wait' until it or this browser's saved copy is in,
+  // 'failed' when a first visit can't reach it. Lists say which, instead of an empty box.
+  let sheetState = 'wait';
   const cached = readCache();
-  if (cached) try { applySheets(JSON.parse(cached)); } catch { /* ignore a corrupt cache */ }
+  if (cached) try { const c = JSON.parse(cached); applySheets(c); if (gotContent(c)) sheetState = 'ok'; } catch { /* ignore a corrupt cache */ }
 
   $('.menu-btn').onclick = e => e.currentTarget.setAttribute('aria-expanded', $('nav ul').classList.toggle('open'));
   const header = $('header');
@@ -464,15 +470,26 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
 
   /* ---------- Page content ---------- */
   const fill = (sel, html) => { const el = $(sel); if (el) el.innerHTML = html; };
+  // Text for a box whose content-sheet data is not here yet
+  const sheetNote = what => sheetState === 'failed' ? `ขออภัย โหลด${what}ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง` : `กำลังโหลด${what}…`;
 
-  fill('#featured', DRUGS.filter(d => d.featured).map(drugCard).join(''));
-  fill('#home-news', NEWS.slice(0, 3).map(n => listItem(n, 'news')).join(''));
+  // Featured products (drug sheet); the section hides when no item is marked "featured"
+  const featured = DRUGS.filter(d => d.featured), fbox = $('#featured');
+  if (fbox) {
+    fbox.closest('section').hidden = DRUGS.length > 0 && !featured.length;
+    fbox.innerHTML = featured.length ? featured.map(drugCard).join('') : DRUGS.length ? ''
+      : `<p class="empty">${render.drugFailed ? 'ขออภัย โหลดผลิตภัณฑ์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง หรือโทรสอบถาม' : 'กำลังโหลดผลิตภัณฑ์…'}</p>`;
+  }
+  fill('#home-news', NEWS.length ? NEWS.slice(0, 3).map(n => listItem(n, 'news')).join('')
+    : `<li class="empty">${sheetState === 'ok' ? 'ยังไม่มีประกาศ' : sheetNote('ประกาศ')}</li>`);
   fill('#home-knowledge', ARTICLES.slice(0, 3).map(a => listItem(a, 'knowledge')).join(''));
-  // Timeline: the latest 6 first, the rest behind a button
+  // Timeline: the latest 6 first, the rest behind a button; the section hides when the sheet has no rows
   const TL_SHOW = 6;
-  fill('#timeline', HISTORY.map((h, i) => `
-    <li${i >= TL_SHOW ? ' class="more"' : ''}><b>${esc(h.year)}</b><div><p>${esc(h.text)}</p>${gallery(h, h.year || h.text)}</div></li>`).join(''));
+  fill('#timeline', HISTORY.length ? HISTORY.map((h, i) => `
+    <li${i >= TL_SHOW ? ' class="more"' : ''}><b>${esc(h.year)}</b><div><p>${esc(h.text)}</p>${gallery(h, h.year || h.text)}</div></li>`).join('')
+    : `<li class="note">${sheetNote('ข้อมูล')}</li>`);
   const tl = $('#timeline');
+  if (tl) tl.closest('section').hidden = sheetState === 'ok' && !HISTORY.length;
   if (tl && !tl.classList.contains('open') && HISTORY.length > TL_SHOW && !tl.nextElementSibling?.classList.contains('tl-more')) {
     tl.insertAdjacentHTML('afterend', `<button class="btn btn-ghost tl-more" type="button">ดูเส้นทางทั้งหมด (อีก ${HISTORY.length - TL_SHOW} ช่วง)</button>`);
     tl.nextElementSibling.addEventListener('click', e => { tl.classList.add('open'); e.currentTarget.remove(); });
@@ -519,7 +536,11 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     render.drawNews = () => {
       const list = NEWS.filter(n => matches(n, st.q));
       paged(nlist, list, n => postRow(n, 'news'), render.drawNews);
-      const empty = $('#n-empty'); if (empty) empty.hidden = list.length > 0;
+      const empty = $('#n-empty');
+      if (empty) {
+        empty.hidden = list.length > 0;
+        empty.textContent = NEWS.length ? 'ไม่พบข่าวที่ค้นหา' : sheetState === 'ok' ? 'ยังไม่มีข่าว' : sheetNote('ข่าว');
+      }
     };
     searchBox('#n-search', st, () => render.drawNews());
     render.drawNews();
@@ -659,8 +680,11 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     const backLabel = type === 'news' ? 'ข่าวสาร' : 'คลังความรู้';
     $('#crumb').innerHTML = `<a href="index.html">หน้าแรก</a> / <a href="${backHref}">${backLabel}</a>`;
     if (!item) {
-      $('#a-title').textContent = 'ไม่พบเนื้อหา';
-      art.innerHTML = `<p>เนื้อหานี้อาจถูกลบหรือย้ายไปแล้ว</p><a class="back" href="${backHref}">← กลับไปหน้า${backLabel}</a>`;
+      // Still loading (or the sheet failed) is not "not found"
+      const [title, text] = { wait: ['กำลังโหลด…', ''], failed: ['โหลดเนื้อหาไม่สำเร็จ', 'ขออภัย กรุณาลองใหม่อีกครั้ง'],
+        ok: ['ไม่พบเนื้อหา', 'เนื้อหานี้อาจถูกลบหรือย้ายไปแล้ว'] }[sheetState];
+      $('#a-title').textContent = title;
+      art.innerHTML = `${text ? `<p>${text}</p>` : ''}<a class="back" href="${backHref}">← กลับไปหน้า${backLabel}</a>`;
     } else {
       document.title = `${item.title} | พนาพรรณ`;
       $('#a-title').textContent = item.title;
@@ -755,12 +779,15 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     slider.querySelectorAll('.slide').forEach(el => el.remove());
     // Latest 3 news marked "slide", then the latest 2 articles.
     const picks = [...NEWS.filter(n => n.slide).slice(0, 3).map(n => [n, 'news']), ...ARTICLES.slice(0, 2).map(a => [a, 'knowledge'])];
-    slider.insertAdjacentHTML('afterbegin', picks.map(([n, type]) => `
+    // No news yet: one plain slide saying it is loading (or failed); the section hides when the sheet has none
+    slider.closest('section').hidden = sheetState === 'ok' && !picks.length;
+    slider.insertAdjacentHTML('afterbegin', picks.length ? picks.map(([n, type]) => `
       <a class="slide${n.image ? ' has-pic' : ''}" href="article.html?type=${type}&id=${esc(n.id)}">
         <div class="bg" style="background-image:${n.image ? `url(${esc(n.image)})` : 'linear-gradient(120deg,#2FA67A,#BFD78E 55%,#EFD84E)'}"></div>
         ${n.image ? `<div class="ph" style="background-image:url(${esc(n.image)})"></div>` : ''}
         <div class="txt"><small>${esc(n.tag)}</small><h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p></div>
-      </a>`).join(''));
+      </a>`).join('')
+      : `<div class="slide s-note"><div class="txt"><p>${sheetNote('ข่าวเด่น')}</p></div></div>`);
     const sl = render.slider ||= { cur: 0, timer: 0 };
     const slides = [...slider.querySelectorAll('.slide')];
     const dotsBox = $('.dots', slider);
@@ -773,6 +800,8 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
       dotsBox.appendChild(b);
     });
     const dots = [...dotsBox.children];
+    // One slide: no arrows, dots or timer (nothing to move to)
+    slider.classList.toggle('single', slides.length < 2);
     function go(i) {
       if (!slides.length) return;
       sl.cur = (i + slides.length) % slides.length;
@@ -781,7 +810,7 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
       bar.classList.remove('run'); void bar.offsetWidth;
       bar.classList.add('run');
       clearTimeout(sl.timer);
-      sl.timer = setTimeout(() => go(sl.cur + 1), 6000);
+      if (slides.length > 1) sl.timer = setTimeout(() => go(sl.cur + 1), 6000);
     }
     sl.go = go;
     once('slider', () => {
@@ -827,13 +856,13 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
   let last = cached;
   const refresh = () => fetchSheets().then(raw => {
     if (!raw?.herbPrices?.length && !HERB_PRICES.length) { render.herbFailed = true; render.drawHerbs?.(); }
+    const before = [sheetState, render.drugFailed].join();
     if (!raw?.drugs?.length && !DRUGS.length) { render.drugFailed = true; render.drawDrugs?.(); }
-    if (!raw) return;
-    const json = JSON.stringify(raw);
-    if (json === last) return;
-    last = json;
-    writeCache(json);
-    applySheets(raw);
+    // Content sheet answered -> 'ok'; no answer and nothing saved from an earlier visit -> 'failed'
+    if (gotContent(raw)) sheetState = 'ok'; else if (sheetState === 'wait') sheetState = 'failed';
+    const json = raw && JSON.stringify(raw);
+    if (raw && json !== last) { last = json; writeCache(json); applySheets(raw); }
+    else if ([sheetState, render.drugFailed].join() === before) return; // nothing changed
     render();
   });
   refresh();

@@ -236,6 +236,15 @@ main { min-height: 50vh; }
 }
 .search:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
 .empty { text-align: center; color: var(--muted); padding: 48px 0; }
+/* Boxes filled from the sheet say "กำลังโหลด…" (or that loading failed) until the data arrives */
+.grid > .empty { grid-column: 1 / -1; }
+.list li.empty { text-align: left; padding: 18px 0; }
+.timeline:has(> .note) { border-left: 0; padding-left: 0; }
+.timeline li.note { display: block; padding: 0; color: var(--muted); }
+.timeline li.note::before { content: none; }
+.slider.single .s-nav, .slider.single .dots, .slider.single .progress { display: none; }
+/* Loading / failed slide: dark all over, so the white text stays readable to the end of the line */
+.slide.s-note { background: linear-gradient(120deg, #1E3B2C, #2C6B4C); }
 .card { cursor: pointer; }
 .card .more { margin-top: 10px; font-size: 15px; color: var(--green); font-family: "Prompt", sans-serif; }
 .row-between { display: flex; justify-content: space-between; align-items: end; }
@@ -546,6 +555,8 @@ a.info:hover { border-color: var(--green); transform: translateY(-2px); }
 .dots button.on::before { width: 28px; background: #fff; }
 .feature .dots button::before { background: rgba(31,122,77,.25); }
 .feature .dots button.on::before { background: var(--green); }
+/* Home slider: a dark ring keeps the white dots visible on the light (yellow) end of a slide without a photo */
+.slider .dots button::before { box-shadow: 0 0 0 1.5px rgba(20,50,35,.6); }
 /* Small links get a bigger tap area without looking bigger */
 .crumb a { display: inline-block; padding: 3px 0; min-height: 24px; }
 footer .f-link { color: inherit; }

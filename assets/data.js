@@ -26,12 +26,12 @@ const SITE = {
   org: 'ศูนย์แพทย์แผนไทยพนา โรงพยาบาลพนา',
   orgPlace: 'อำนาจเจริญ',
   updated: '2026-12-13',
-  phone: '093 584 7320',
+  phone: '09 3584 7320',
   line: 'Marketphana',
-  lineUrl: 'https://line.me/ti/p/~Marketphana',
+  lineUrl: 'https://line.me/ti/p/wlLUINTRy_',
   email: 'phana.herbfactory.acr@gmail.com',
-  address: 'ศูนย์แพทย์แผนไทยพนา โรงพยาบาลพนา อ.พนา จ.อำนาจเจริญ',
-  hours: 'จันทร์–ศุกร์ 08:30–16:30 น.',
+  address: 'ศูนย์แพทย์แผนไทยพนา บ้านเลขที่ 300 หมู่ 10 ตำบลพระเหลา อำเภอพนา จังหวัดอำนาจเจริญ รหัสไปรษณีย์ 37180',
+  hours: 'จันทร์–ศุกร์ 08:00–16:00 น.',
   website: '-', // footer link; '-' = hidden (panthaiphana.org no longer resolves, 2026-12-11)
   staffUrl: '#', // Google Drive folder shared with staff
   mapQuery: '15.690761941948466,104.83965918465745', // place name or coordinates

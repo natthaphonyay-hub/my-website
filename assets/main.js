@@ -747,12 +747,18 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
     $('#w-section').hidden = !HERB_WANTS.length;
     $('#w-year').innerHTML = SITE.herbsYear ? ic('calendar') + ' ' + esc(SITE.herbsYear) : '';
     $('#w-updated').textContent = SITE.wantsUpdated ? `อัปเดต ${SITE.wantsUpdated}` : '';
+    // Unit goes in the column header when every row shares it (bigger numbers, easier to read)
+    const wUnits = [...new Set(HERB_WANTS.map(w => w.unit || 'กิโลกรัม'))];
+    const wOne = wUnits.length === 1 ? wUnits[0] : '';
+    document.querySelectorAll('.w-unit').forEach(el => { el.textContent = wOne ? `(${wOne})` : ''; });
     $('#w-body').innerHTML = HERB_WANTS.map((w, i) => {
+      const u = esc(w.unit || 'กิโลกรัม');
+      const cellU = wOne ? '' : ` <small>${u}</small>`;
       const n = Number(w.qty.replace(/,/g, ''));
-      const qty = isNaN(n) ? esc(w.qty) : n > 0 ? `<b>${n.toLocaleString('th-TH')}</b> <small>${esc(w.unit || 'กิโลกรัม')}</small>` : 'ครบแล้ว';
+      const qty = isNaN(n) ? esc(w.qty) : n > 0 ? `<b>${n.toLocaleString('th-TH')}</b>${cellU}` : 'ครบแล้ว';
       const t = Number(w.total.replace(/,/g, ''));
-      const total = !w.total ? '' : isNaN(t) ? esc(w.total) : `${t.toLocaleString('th-TH')} <small>${esc(w.unit || 'กิโลกรัม')}</small>`;
-      return `<tr class="${n === 0 ? 'closed' : ''}"><td>${i + 1}</td><td class="name">${esc(w.name)}</td><td class="num total">${total}</td><td class="num">${qty}</td><td>${esc(w.note)}</td></tr>`;
+      const total = !w.total ? '' : isNaN(t) ? esc(w.total) : `${t.toLocaleString('th-TH')}${cellU}`;
+      return `<tr class="${n === 0 ? 'closed' : ''}"><td>${i + 1}</td><td class="name">${esc(w.name)}</td><td class="num total" data-u="${wOne ? u : ''}">${total}</td><td class="num" data-u="${wOne && n > 0 ? u : ''}">${qty}</td><td>${esc(w.note)}</td></tr>`;
     }).join('');
     $('#h-tel').href = 'tel:' + SITE.phone.replace(/[^0-9+]/g, '');
     $('#h-line').href = lineUrl();

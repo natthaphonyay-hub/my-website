@@ -319,6 +319,8 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
   function render() {
     fillIcons();
   /* ---------- Footer ---------- */
+  // Staff button stays hidden until settings.staffUrl holds a real link ('#' or '-' = hidden)
+  const staffHref = /^https?:\/\//i.test(String(SITE.staffUrl || '').trim()) ? safeUrl(SITE.staffUrl, '') : '';
   $('#site-footer').innerHTML = `
   <footer>
     <div class="wrap">
@@ -336,10 +338,10 @@ const writeCache = v => { try { localStorage.setItem(CACHE_KEY, v); } catch { /*
           <p><a class="f-link" href="tel:${esc(String(SITE.phone).replace(/[^0-9+]/g, ''))}">โทร ${esc(SITE.phone)}</a><br><a class="f-link" href="${esc(lineUrl())}" target="_blank" rel="noopener">LINE ${esc(SITE.line)}</a></p>
           ${SITE.email && !/example\.com$/.test(SITE.email) ? `<a class="f-mail" href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>` : ''}
         </div>
-        <div>
+        ${staffHref ? `<div>
           <h4>เจ้าหน้าที่</h4>
-          <a class="staff" href="${esc(safeUrl(SITE.staffUrl))}" target="_blank" rel="noopener">${ic('lock')} สำหรับเจ้าหน้าที่</a>
-        </div>
+          <a class="staff" href="${esc(staffHref)}" target="_blank" rel="noopener">${ic('lock')} สำหรับเจ้าหน้าที่</a>
+        </div>` : ''}
       </div>
       <div class="copy">จัดทำโดย ${esc(SITE.org)}${thDate(SITE.updated) ? ` · ปรับปรุงล่าสุด ${thLong(thDate(SITE.updated))}` : ''}<br>© 2569 พนาพรรณ · Since 2536 PHANA PROJECT</div>
     </div>
